@@ -111,8 +111,8 @@ export default function Dashboard() {
     return next;
   }, [maintenanceCount, defectCount, overdueLoans, requestedLoans, openIssues.length, criticalIssues]);
 
-  const donutColors = ['#4D9EFF', '#F59E0B', '#A78BFA', '#22D3B6', '#F05252'];
-  const statusColors = { AVAILABLE: '#4D9EFF', LOANED: '#F59E0B', RESERVED: '#A78BFA', DEFECT: '#F05252', MAINTENANCE: '#FB923C', RETIRED: '#777873' };
+  const donutColors = ['#4D9EFF', '#6B7394', '#D9A441', '#7C7FE8', '#3FAE8A'];
+  const statusColors = { AVAILABLE: '#3FAE8A', LOANED: '#D9A441', RESERVED: '#7C7FE8', LIMITED: '#C9A227', DEFECT: '#D96B63', MAINTENANCE: '#D98245', RETIRED: '#777873' };
   const donutTotal = categoryStats.reduce((sum, c) => sum + c.count, 0);
   const donutRadius = 50;
   const donutStroke = 20;
@@ -157,7 +157,7 @@ export default function Dashboard() {
           label="Geräte gesamt"
           value={totalDevices}
           tone="neutral"
-          accent="bg-surface-container-high text-on-surface"
+          accent="bg-surface-container-high text-on-surface-variant"
           subtext={totalDevices > 0 ? `${deviceCountPerRoom(devices)} Standorte` : 'Noch keine Geräte erfasst'}
           bars={categoryStats.slice(0, 5).map((c) => donutTotal > 0 ? Math.round((c.count / donutTotal) * 100) : 0)}
           to="/devices"
@@ -166,8 +166,8 @@ export default function Dashboard() {
           icon={CheckCircle2}
           label="Verfügbar"
           value={availableCount}
-          tone="blue"
-          accent="bg-badge-green/15 text-badge-green"
+          tone="green"
+          accent="bg-surface-container-high text-on-surface-variant"
           subtext={totalDevices > 0 ? `${availablePercentage}% aller Geräte` : '0% aller Geräte'}
           to="/devices"
         />
@@ -176,7 +176,7 @@ export default function Dashboard() {
           label="Ausgeliehen"
           value={loanedCount}
           tone="amber"
-          accent="bg-badge-orange/15 text-badge-orange"
+          accent="bg-surface-container-high text-on-surface-variant"
           subtext={requestedLoans > 0 ? `${requestedLoans} offene Anfragen` : `${reservedCount} reserviert`}
           to="/loans"
         />
@@ -185,7 +185,7 @@ export default function Dashboard() {
           label="Offline / Fehler"
           value={defectCount}
           tone="red"
-          accent="bg-badge-red/15 text-badge-red"
+          accent="bg-surface-container-high text-on-surface-variant"
           subtext={defectCount > 0 || maintenanceCount > 0 ? `${defectCount} defekt · ${maintenanceCount} Wartung` : 'Alles einsatzbereit'}
           to="/issues"
         />
@@ -242,7 +242,7 @@ export default function Dashboard() {
               <div className="relative h-40 w-40 shrink-0">
                 <svg width="160" height="160" viewBox="0 0 160 160" className="-rotate-90">
                   <circle cx="80" cy="80" r="62" fill="none" stroke="rgba(119,120,115,0.25)" strokeWidth="18" />
-                  <circle cx="80" cy="80" r="62" fill="none" stroke="#4D9EFF" strokeWidth="18" strokeDasharray={`${statusRingFilled} ${statusRingRadius - statusRingFilled}`} strokeLinecap="round" />
+                  <circle cx="80" cy="80" r="62" fill="none" stroke="#3FAE8A" strokeWidth="18" strokeDasharray={`${statusRingFilled} ${statusRingRadius - statusRingFilled}`} strokeLinecap="round" />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                   <span className="text-3xl font-bold text-on-surface">{availablePercentage}%</span>
@@ -435,7 +435,7 @@ function deviceCountPerRoom(devices) {
 }
 
 function KpiCard({ icon: Icon, label, value, subtext, accent, bars, to, tone = 'neutral' }) {
-  const stripColors = { neutral: '#454A50', blue: '#4D9EFF', amber: '#F59E0B', red: '#F05252' };
+  const stripColors = { neutral: '#B8B5AF', green: '#3FAE8A', amber: '#D9A441', red: '#D96B63' };
   return (
     <Link to={to} className="card group relative overflow-hidden p-5 transition hover:border-outline">
       <div className="absolute inset-x-0 top-0 h-0.5" style={{ background: stripColors[tone] || stripColors.neutral }} />
@@ -446,7 +446,7 @@ function KpiCard({ icon: Icon, label, value, subtext, accent, bars, to, tone = '
         <ChevronRightArrow size={16} className="text-outline transition group-hover:translate-x-0.5" />
       </div>
       <div className="mt-3 text-[11px] font-bold uppercase tracking-wider text-outline">{label}</div>
-      <div className="mt-1 text-3xl font-bold text-on-surface">{value}</div>
+      <div className="mt-1 text-3xl font-bold tabular-nums text-on-surface">{value}</div>
       <div className="mt-1 text-xs text-on-surface-variant">{subtext}</div>
       {bars && bars.length > 0 && (
         <div className="mt-3 flex h-10 items-end gap-1">
@@ -460,7 +460,7 @@ function KpiCard({ icon: Icon, label, value, subtext, accent, bars, to, tone = '
 }
 
 function donutColors(index) {
-  const palette = ['#4D9EFF', '#F59E0B', '#A78BFA', '#22D3B6', '#F05252'];
+  const palette = ['#4D9EFF', '#6B7394', '#D9A441', '#7C7FE8', '#3FAE8A'];
   return palette[index % palette.length];
 }
 
@@ -468,7 +468,7 @@ function QuickTile({ to, icon: Icon, label, primary, emphasized }) {
   return (
     <Link
       to={to}
-      className={`flex items-center gap-2.5 rounded-xl border p-3 transition ${primary ? 'border-primary/30 bg-primary/10 text-primary' : 'border-outline-variant bg-surface-container-low text-on-surface hover:border-outline'} ${emphasized ? 'border-badge-orange/50' : ''}`}
+      className={`flex items-center gap-2.5 rounded-xl border p-3 transition ${primary ? 'border-primary/30 bg-primary/10 text-primary' : 'border-outline-variant bg-surface-container-low text-on-surface hover:border-outline'} ${emphasized ? 'border-accent-warm/50' : ''}`}
     >
       <Icon size={17} className={primary ? 'text-primary' : 'text-on-surface-variant'} />
       <span className="text-[13px] font-medium">{label}</span>
@@ -486,32 +486,32 @@ function activityMeta(type) {
       return {
         label: 'Neues Gerät angelegt',
         icon: Cpu,
-        iconBg: 'bg-primary/10',
-        iconColor: 'text-primary',
+        iconBg: 'bg-surface-container-high',
+        iconColor: 'text-on-surface-variant',
         to: (act) => `/devices?id=${act.id}`
       };
     case 'loaned':
       return {
         label: 'Gerät ausgeliehen',
         icon: ArrowLeftRight,
-        iconBg: 'bg-badge-orange/15',
-        iconColor: 'text-badge-orange',
+        iconBg: 'bg-surface-container-high',
+        iconColor: 'text-on-surface-variant',
         to: () => '/loans'
       };
     case 'returned':
       return {
         label: 'Gerät zurückgegeben',
         icon: CheckCircle2,
-        iconBg: 'bg-badge-green/15',
-        iconColor: 'text-badge-green',
+        iconBg: 'bg-surface-container-high',
+        iconColor: 'text-on-surface-variant',
         to: () => '/loans'
       };
     default:
       return {
         label: 'Fehler gemeldet',
         icon: MessageSquareWarning,
-        iconBg: 'bg-badge-red/15',
-        iconColor: 'text-badge-red',
+        iconBg: 'bg-surface-container-high',
+        iconColor: 'text-on-surface-variant',
         to: (act) => `/issues?id=${act.id}`
       };
   }

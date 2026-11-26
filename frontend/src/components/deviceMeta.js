@@ -35,11 +35,11 @@ export function categoryLabel(value) {
 export const DEVICE_STATUS = {
   AVAILABLE: { label: 'Verfügbar', badge: 'bg-badge-green text-text-badge-green', cls: 'status-pill--available' },
   LOANED: { label: 'Verliehen', badge: 'bg-badge-orange text-text-badge-orange', cls: 'status-pill--loaned' },
-  RESERVED: { label: 'Reserviert', badge: 'bg-badge-yellow text-text-badge-yellow', cls: 'status-pill--reserved' },
-  LIMITED: { label: 'Eingeschränkt', badge: 'bg-badge-orange text-text-badge-orange', cls: 'status-pill--limited' },
+  RESERVED: { label: 'Reserviert', badge: 'bg-badge-violet text-text-badge-violet', cls: 'status-pill--reserved' },
+  LIMITED: { label: 'Eingeschränkt', badge: 'bg-badge-yellow text-text-badge-yellow', cls: 'status-pill--limited' },
   DEFECT: { label: 'Defekt', badge: 'bg-badge-red text-text-badge-red', cls: 'status-pill--defect' },
-  MAINTENANCE: { label: 'Wartung', badge: 'bg-surface-container-high text-on-surface-variant', cls: 'status-pill--maintenance' },
-  RETIRED: { label: 'Ausgemustert', badge: 'bg-surface-container-high text-outline', cls: 'status-pill--retired' }
+  MAINTENANCE: { label: 'Wartung', badge: 'bg-status-maintenance/10 text-status-maintenance border-status-maintenance/20', cls: 'status-pill--maintenance' },
+  RETIRED: { label: 'Ausgemustert', badge: 'bg-status-retired/10 text-status-retired border-status-retired/20', cls: 'status-pill--retired' }
 };
 
 export const STATUS_LABELS = Object.fromEntries(

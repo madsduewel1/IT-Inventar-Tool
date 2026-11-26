@@ -39,14 +39,14 @@ export default function AdminDashboard() {
   }, [load]);
 
   const quickLinks = [
-    { to: '/admin/users', label: 'Benutzer verwalten', icon: UsersIcon, color: 'text-blue-500' },
-    { to: '/admin/areas', label: 'Gerätebereiche', icon: FolderTree, color: 'text-amber-500' },
-    { to: '/admin/ticket-templates', label: 'Ticket-Vorlagen', icon: ClipboardList, color: 'text-violet-500' },
-    { to: '/admin/ticket-responsibilities', label: 'Ticket-Zuständigkeiten', icon: ListChecks, color: 'text-cyan-500' },
-    { to: '/admin/ticket-notifications', label: 'Ticket-Benachrichtigungen', icon: Bell, color: 'text-rose-500' },
-    { to: '/admin/roles', label: 'Rechte & Gruppen', icon: Shield, color: 'text-violet-500' },
-    { to: '/admin/settings', label: 'Organisation', icon: Settings, color: 'text-slate-500' },
-    { to: '/admin/settings/sso', label: 'SSO konfigurieren', icon: Shield, color: 'text-emerald-500' }
+    { to: '/admin/users', label: 'Benutzer verwalten', icon: UsersIcon, color: 'text-muted' },
+    { to: '/admin/areas', label: 'Gerätebereiche', icon: FolderTree, color: 'text-muted' },
+    { to: '/admin/ticket-templates', label: 'Ticket-Vorlagen', icon: ClipboardList, color: 'text-muted' },
+    { to: '/admin/ticket-responsibilities', label: 'Ticket-Zuständigkeiten', icon: ListChecks, color: 'text-muted' },
+    { to: '/admin/ticket-notifications', label: 'Ticket-Benachrichtigungen', icon: Bell, color: 'text-muted' },
+    { to: '/admin/roles', label: 'Rechte & Gruppen', icon: Shield, color: 'text-muted' },
+    { to: '/admin/settings', label: 'Organisation', icon: Settings, color: 'text-muted' },
+    { to: '/admin/settings/sso', label: 'SSO konfigurieren', icon: Shield, color: 'text-muted' }
   ];
 
   const greeting = useMemo(() => {

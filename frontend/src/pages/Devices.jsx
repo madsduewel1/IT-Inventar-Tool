@@ -496,7 +496,7 @@ function RoomGroupDesktop({ group, canEdit, selectedIds, onToggleSelected, canSe
 
 function DeviceCard({ device, canEdit, selected, onToggleSelected }) {
   return (
-    <article className="p-4">
+    <article className={`p-4 ${selected ? 'is-selected' : ''}`}>
       <div className="flex items-start gap-3">
         <input type="checkbox" className="mt-3 h-4 w-4 rounded border-outline" checked={selected} onChange={() => onToggleSelected(device.id)} />
         <Link to={`/devices?id=${device.id}`} className="flex min-w-0 flex-1 items-start gap-3">
@@ -523,7 +523,7 @@ function DeviceCard({ device, canEdit, selected, onToggleSelected }) {
 
 function DeviceTreeRow({ device, canEdit, selected, onToggleSelected }) {
   return (
-    <div className="grid grid-cols-[32px_minmax(200px,1.2fr)_140px_minmax(110px,1fr)_110px_130px] items-center gap-3 px-4 py-3 text-sm hover:bg-sidebar-item-hover transition">
+    <div className={`grid grid-cols-[32px_minmax(200px,1.2fr)_140px_minmax(110px,1fr)_110px_130px] items-center gap-3 px-4 py-3 text-sm hover:bg-sidebar-item-hover transition ${selected ? 'is-selected' : ''}`}>
       <input type="checkbox" className="h-4 w-4 rounded border-outline" checked={selected} onChange={() => onToggleSelected(device.id)} />
       <Link to={`/devices?id=${device.id}`} className="flex min-w-0 items-center gap-3">
         <span className="ml-2 h-px w-6 shrink-0 bg-primary/30" />
@@ -550,7 +550,7 @@ function Metric({ label, value, tone = 'purple' }) {
   return (
     <div className="card p-4">
       <div className="text-xs font-medium text-on-surface-variant md:text-sm">{label}</div>
-      <div className={`mt-1 text-3xl font-bold ${tones[tone]}`}>{value}</div>
+      <div className={`mt-1 text-3xl font-bold tabular-nums ${tones[tone]}`}>{value}</div>
     </div>
   );
 }

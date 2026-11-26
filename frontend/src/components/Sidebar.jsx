@@ -172,7 +172,7 @@ export default function Sidebar({ mobile = false, onNavigate, counts = {}, publi
               </div>
               {items.map((item) => {
                 const Icon = icons[item.icon];
-                // Notification-Zahl als roter Kreis direkt am Icon – nur ein
+                // Notification-Zahl als warmer Zähler direkt am Icon – nur ein
                 // Badge je Eintrag (z. B. offene Tickets am Ticket-Board).
                 const badgeValue = item.badgeKey ? counts[item.badgeKey] || 0 : 0;
                 return (<NavLink key={item.path} to={item.path} onClick={onNavigate} className={({ isActive }) =>
@@ -186,7 +186,7 @@ export default function Sidebar({ mobile = false, onNavigate, counts = {}, publi
                         {badgeValue > 0 && (
                           <span
                             title={item.badgeTitle || item.label}
-                            className="absolute -bottom-1.5 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold leading-none text-white tabular-nums ring-2 ring-[color:var(--bg-sidebar)]"
+                            className="absolute -bottom-1.5 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent-warm px-1 text-[10px] font-bold leading-none text-[color:var(--bg)] tabular-nums ring-2 ring-[color:var(--bg-sidebar)]"
                           >
                             {badgeValue > 99 ? '99+' : badgeValue}
                           </span>
