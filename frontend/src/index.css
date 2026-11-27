@@ -519,12 +519,35 @@ body.theme-dark .card {
   box-shadow: none;
 }
 
+body.theme-dark .cert-sheet,
+body.theme-dark .cert-logo-box {
+  background: #fff !important;
+}
+
+body.theme-dark .cert-sheet .bg-gray-50 {
+  background: #f9fafb !important;
+}
+
+body.theme-dark .cert-sheet .border-gray-300 {
+  border-color: #d1d5db !important;
+}
+
+body.theme-dark .cert-sheet .border-gray-200 {
+  border-color: #e5e7eb !important;
+}
+
+body.theme-dark .cert-sheet .border-gray-100 {
+  border-color: #f3f4f6 !important;
+}
+
 /* Labels und Druckbögen sind reine Schwarz-Weiß-Flächen und bleiben immer
    weiß – auch im Dark Theme. Ohne diese Regel zieht die Regel oben den
    Hintergrund der Etiketten auf die Kartenfarbe und die Labels kommen dunkel
    aus dem Drucker (Gerätedetails, Labeldruck-Bogen, Einstellungen). */
 .asset-label,
-.label-sheet {
+.label-sheet,
+.cert-sheet,
+.cert-logo-box {
   background: #fff !important;
 }
 
@@ -563,6 +586,13 @@ body.theme-dark [class*="text-gray-500"],
 body.theme-dark [class*="text-gray-400"] {
   color: var(--text-muted);
 }
+
+body.theme-dark .cert-sheet [class*="text-gray-900"] { color: #111827 !important; }
+body.theme-dark .cert-sheet [class*="text-gray-800"] { color: #1f2937 !important; }
+body.theme-dark .cert-sheet [class*="text-gray-700"] { color: #374151 !important; }
+body.theme-dark .cert-sheet [class*="text-gray-600"] { color: #4b5563 !important; }
+body.theme-dark .cert-sheet [class*="text-gray-500"] { color: #6b7280 !important; }
+body.theme-dark .cert-sheet [class*="text-gray-400"] { color: #9ca3af !important; }
 
 body.theme-dark [class*="border-black/5"],
 body.theme-dark [class*="border-black/10"] {

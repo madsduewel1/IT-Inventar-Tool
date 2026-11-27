@@ -11,7 +11,6 @@ const router = express.Router();
 
 const allowedKeys = [
   'app.url',
-  'app.locale',
   'org.name',
   'org.email',
   'org.logo',
@@ -23,8 +22,6 @@ const allowedKeys = [
   'label.marginBottomMm',
   'label.marginLeftMm',
   'label.marginRightMm',
-  'ui.defaultView',
-  'loans.defaultDueDays',
   // Ticket-Einstellungen: welche Prioritätsgruppen ein Gerät nur einschränken
   // und welche es defekt machen (siehe services/deviceCondition.js).
   'tickets.restrictedPriorities',
@@ -35,8 +32,6 @@ const allowedKeys = [
   'tickets.notifyAssignees',
   'tickets.notifyAreaRecipients',
   'tickets.notifyTypeRecipients',
-  'tickets.notifyTemplateRecipients',
-  'notifications.overdueEnabled',
   'sso.enabled',
   'sso.promoteSso',
   'sso.provider',
@@ -69,11 +64,6 @@ const allowedKeys = [
   'mail.dkim.domain',
   'mail.dkim.selector',
   'mail.dkim.privateKey',
-  'customModule.enabled',
-  'customModule.label',
-  'customModule.url',
-  'embed.allowedOrigins',
-  'embed.hideHeader',
   'support.email',
   'support.text',
   'update.enabled',
@@ -94,8 +84,6 @@ router.get('/public', async (req, res, next) => {
       'label.logo', 'label.widthMm', 'label.heightMm',
       'label.marginTopMm', 'label.marginBottomMm', 'label.marginLeftMm', 'label.marginRightMm',
       'sso.enabled', 'sso.promoteSso', 'sso.force', 'sso.buttonLabel', 'login.infoText',
-      'customModule.enabled', 'customModule.label', 'customModule.url',
-      'embed.allowedOrigins', 'embed.hideHeader',
       'support.email', 'support.text'
     ];
     const rows = await prisma.setting.findMany({ where: { key: { in: keys } } });

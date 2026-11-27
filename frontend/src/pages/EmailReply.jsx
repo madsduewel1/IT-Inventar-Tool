@@ -24,9 +24,8 @@ export default function EmailReply() {
       return;
     }
 
-    const reporter = (selected.reporter?.displayName || selected.reporter?.username || (selected.reporterEmail ? `Externer Benutzer (${selected.reporterEmail})` : 'Nutzer'));
     const device = selected.device?.inventoryId || selected.device?.model || 'das betroffene Gerät';
-    setReplyText(`Hallo ${reporter},\n\nhiermit antworten wir auf Ihre Anfrage bezüglich ${device}.\n\n`);
+    setReplyText(`hiermit antworten wir auf Ihre Anfrage bezüglich ${device}.\n\n`);
     setSent(false);
     setError('');
   }, [selected]);
@@ -188,6 +187,9 @@ export default function EmailReply() {
                   onChange={(event) => setReplyText(event.target.value)}
                   placeholder="Antworttext eingeben..."
                 />
+                <p className="-mt-2 text-xs text-gray-500 dark:text-zinc-400">
+                  Die Begrüßung wird automatisch mit dem Anzeigenamen ergänzt.
+                </p>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-black/5 dark:border-white/5">
                   <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-600 dark:text-zinc-400">

@@ -41,7 +41,6 @@ import Areas from './pages/admin/Areas';
 import AreaCreate from './pages/admin/AreaCreate';
 import AreaDetail from './pages/admin/AreaDetail';
 import TicketResponsibilities from './pages/admin/TicketResponsibilities';
-import IssueTemplates from './pages/admin/IssueTemplates';
 import TicketPriorities from './pages/admin/TicketPriorities';
 import TicketNotifications from './pages/admin/TicketNotifications';
 import DevicesImport from './pages/DevicesImport';
@@ -178,7 +177,6 @@ export default function App() {
                 <Route path="/admin/areas/new" element={<AreaCreate />} />
                 <Route path="/admin/areas/:id" element={<AreaDetail />} />
                 <Route path="/admin/ticket-responsibilities" element={<TicketResponsibilities />} />
-                <Route path="/admin/ticket-templates" element={<IssueTemplates />} />
                 <Route path="/admin/ticket-priorities" element={<TicketPriorities />} />
                 <Route path="/admin/ticket-notifications" element={<TicketNotifications />} />
                 <Route path="/admin/roles" element={<Roles />} />

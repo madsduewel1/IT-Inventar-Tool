@@ -41,8 +41,6 @@ export default function IssueCreate({ mode = 'self' }) {
   const [devices, setDevices] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [users, setUsers] = useState([]);
-  const [templates, setTemplates] = useState([]);
-  const [templateId, setTemplateId] = useState('');
   const [deviceQuery, setDeviceQuery] = useState('');
   const [loadingMeta, setLoadingMeta] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -94,12 +92,6 @@ export default function IssueCreate({ mode = 'self' }) {
     }
   }, [form, isCapture]);
 
-  useEffect(() => {
-    api.get('/issue-templates')
-      .then((res) => setTemplates(res.data.templates || []))
-      .catch(() => setTemplates([]));
-  }, []);
-
   // Gerät aus der URL übernehmen, sobald die Geräteliste geladen ist.
   useEffect(() => {
     if (!initialDeviceId || type !== 'DEVICE' || devices.length === 0) return;
@@ -140,24 +132,7 @@ export default function IssueCreate({ mode = 'self' }) {
     .filter(Boolean)
     .sort((a, b) => (a.inventoryId || '').localeCompare(b.inventoryId || '', 'de'));
 
-  const primaryDevice = selectedDevices[0] || null;
-  const availableTemplates = templates.filter((template) => {
-    if (template.type && template.type !== type) return false;
-    if (template.areaId) {
-      if (type !== 'DEVICE') return false;
-      return primaryDevice?.areaId === template.areaId;
-    }
-    return true;
-  });
-  const selectedTemplate = availableTemplates.find((template) => template.id === templateId) || null;
-  const fieldHelp = selectedTemplate?.fieldHelp || {};
-  const attachmentsAllowed = selectedTemplate?.attachmentsAllowed !== false;
-  const maxAttachments = Math.min(10, selectedTemplate?.maxAttachments ?? 10);
-
-  useEffect(() => {
-    if (!templateId) return;
-    if (!availableTemplates.some((template) => template.id === templateId)) setTemplateId('');
-  }, [templateId, availableTemplates]);
+  const maxAttachments = 10;
 
   function toggleDevice(deviceId) {
     setForm((f) => {
@@ -248,11 +223,8 @@ export default function IssueCreate({ mode = 'self' }) {
         title: form.title.trim(),
         description: form.description.trim(),
         priority: form.priority,
-        // Bei einer Vorlage übernimmt der Server die hinterlegten
-        // Standardbearbeiter; die eigene Person nicht dazwischenfunken lassen.
-        assigneeId: selectedTemplate ? undefined : (canTakeOwnership ? user?.id : undefined),
+        assigneeId: canTakeOwnership ? user?.id : undefined,
         reporterId: isCapture ? form.reporterId : undefined,
-        templateId: selectedTemplate?.id || undefined,
         deviceIds: type === 'DEVICE' ? form.deviceIds : undefined,
         roomName: type === 'WLAN' ? form.roomName.trim() : undefined,
         softwareName: type === 'SOFTWARE' ? form.softwareName.trim() : undefined,
@@ -350,64 +322,6 @@ export default function IssueCreate({ mode = 'self' }) {
       )}
 
       <form onSubmit={submitReport} className="card space-y-5 p-4 sm:space-y-6 sm:p-6 dark:bg-zinc-900 dark:border-zinc-800">
-        {availableTemplates.length > 0 && (
-          <div className="rounded-xl border border-black/10 dark:border-zinc-700 p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-medium text-gray-700 dark:text-zinc-300">Vorlage verwenden (optional)</span>
-              {selectedTemplate && (
-                <button
-                  type="button"
-                  onClick={() => setTemplateId('')}
-                  className="ml-auto text-xs font-medium text-gray-500 hover:text-gray-800 dark:hover:text-zinc-200"
-                >
-                  Auswahl entfernen
-                </button>
-              )}
-            </div>
-            <p className="mt-1 text-xs text-gray-500 dark:text-zinc-400">
-              Vorlagen füllen Dringlichkeit und Standardbearbeiter vor und können Hinweise enthalten.
-            </p>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {availableTemplates.map((template) => {
-                const active = template.id === templateId;
-                return (
-                  <button
-                    key={template.id}
-                    type="button"
-                    onClick={() => {
-                      setTemplateId(template.id);
-                      if (template.priority) setForm((f) => ({ ...f, priority: template.priority }));
-                    }}
-                    className={`rounded-xl border p-3 text-left transition ${
-                      active
-                        ? 'border-violet-400 bg-violet-50/70 dark:border-violet-700 dark:bg-violet-950/30'
-                        : 'border-black/10 hover:border-gray-300 dark:border-zinc-700 dark:hover:border-zinc-500'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-zinc-100">
-                      {template.icon && <span aria-hidden="true">{template.icon}</span>}
-                      <span className="min-w-0 truncate">{template.name}</span>
-                      {active && <CheckCircle2 size={15} className="ml-auto shrink-0 text-violet-600" />}
-                    </span>
-                    {template.description && (
-                      <span className="mt-1 block text-xs text-gray-500 dark:text-zinc-400">{template.description}</span>
-                    )}
-                    <span className="mt-1 block text-[11px] text-gray-400">
-                      {template.assignees?.length ? `${template.assignees.length} Standardbearbeiter` : 'Keine Standardbearbeiter'}
-                      {template.recipientCount ? ` · ${template.recipientCount} Mail-Empfänger` : ''}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            {selectedTemplate?.confirmationMessage && (
-              <p className="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:bg-zinc-800/60 dark:text-zinc-300">
-                {selectedTemplate.confirmationMessage}
-              </p>
-            )}
-          </div>
-        )}
-
         {isCapture && (
           <label className="text-sm font-medium text-gray-700 dark:text-zinc-300 block">
             Für wen wird das Ticket erstellt? <span className="text-red-500">*</span>
@@ -592,16 +506,10 @@ export default function IssueCreate({ mode = 'self' }) {
             onChange={(e) => setForm({ ...form, title: e.target.value })}
             required
           />
-          {fieldHelp.title && <span className="mt-1 block text-xs text-gray-500 dark:text-zinc-400">{fieldHelp.title}</span>}
         </label>
 
         <label className="text-sm font-medium text-gray-700 dark:text-zinc-300 block">
           {type === 'PERSONAL' ? 'Was ist mit deinem Privat-/Dienstgerät nicht in Ordnung?' : 'Was funktioniert nicht?'} <span className="text-red-500">*</span>
-          {selectedTemplate?.descriptionHint && (
-            <span className="mt-1 block rounded-lg bg-violet-50 px-3 py-2 text-xs font-normal text-violet-800 dark:bg-violet-950/30 dark:text-violet-200">
-              {selectedTemplate.descriptionHint}
-            </span>
-          )}
           <textarea
             className="field mt-2 min-h-32 leading-relaxed"
             placeholder={
@@ -613,7 +521,6 @@ export default function IssueCreate({ mode = 'self' }) {
             onChange={(e) => setForm({ ...form, description: e.target.value })}
             required
           />
-          {fieldHelp.description && <span className="mt-1 block text-xs text-gray-500 dark:text-zinc-400">{fieldHelp.description}</span>}
         </label>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -622,22 +529,14 @@ export default function IssueCreate({ mode = 'self' }) {
             <select className="field mt-2" value={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.value })}>
               {PRIORITY_OPTIONS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
             </select>
-            {fieldHelp.priority && <span className="mt-1 block text-xs text-gray-500 dark:text-zinc-400">{fieldHelp.priority}</span>}
           </label>
           <div>
             <span className="text-sm font-medium text-gray-700 dark:text-zinc-300 block">Anhänge (optional)</span>
-            {attachmentsAllowed ? (
-              <label className="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-black/10 dark:border-zinc-700 px-4 py-3 text-sm font-medium text-gray-600 dark:text-zinc-400 hover:border-gray-400 hover:text-gray-800 peer-checked:border-gray-800 transition">
-                <Paperclip size={16} />
-                {uploading ? 'Lädt hoch…' : `Datei/Bild anhängen (max. ${maxAttachments})`}
-                <input type="file" multiple className="hidden" onChange={(e) => uploadFiles(e.target.files)} disabled={uploading || attachments.length >= maxAttachments} />
-              </label>
-            ) : (
-              <p className="mt-2 rounded-xl border border-dashed border-black/10 px-4 py-3 text-xs text-gray-500 dark:border-zinc-700 dark:text-zinc-400">
-                Diese Vorlage erlaubt keine Anhänge.
-              </p>
-            )}
-            {fieldHelp.attachments && <span className="mt-1 block text-xs text-gray-500 dark:text-zinc-400">{fieldHelp.attachments}</span>}
+            <label className="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-black/10 dark:border-zinc-700 px-4 py-3 text-sm font-medium text-gray-600 dark:text-zinc-400 hover:border-gray-400 hover:text-gray-800 peer-checked:border-gray-800 transition">
+              <Paperclip size={16} />
+              {uploading ? 'Lädt hoch…' : `Datei/Bild anhängen (max. ${maxAttachments})`}
+              <input type="file" multiple className="hidden" onChange={(e) => uploadFiles(e.target.files)} disabled={uploading || attachments.length >= maxAttachments} />
+            </label>
             {attachments.length > 0 && (
               <ul className="mt-2 space-y-1.5">
                 {attachments.map((file) => (

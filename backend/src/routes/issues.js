@@ -13,10 +13,8 @@ const {
   notifyIssueTypeCreated,
   notifyTicketUpdated,
   notifyIssueAssigneesCreated,
-  notifyTemplateRecipients,
   notifyTicketComment
 } = require('../services/mailNotify');
-const { canSeeTemplate } = require('./issueTemplates');
 const { enqueue } = require('../services/mailQueue');
 const { isConfigured, getMailSettings } = require('../services/mailer');
 const { getSettingCached } = require('../services/settingsCache');
@@ -160,7 +158,7 @@ router.get('/', async (req, res, next) => {
  */
 router.get('/all', requirePermission('ISSUE_MANAGE'), async (req, res, next) => {
   try {
-    const { status, type, roomId, assigneeId, primaryAssigneeId, reporterId, templateId, search, sort } = req.query;
+    const { status, type, roomId, assigneeId, primaryAssigneeId, reporterId, search, sort } = req.query;
     const where = { deletedAt: null };
 
     if (status) {
@@ -176,7 +174,6 @@ router.get('/all', requirePermission('ISSUE_MANAGE'), async (req, res, next) => 
     // Filter nach Bearbeiter: trifft auf alle Bearbeiter zu (auch Mehrfachzuweisung).
     if (assigneeId) where.assignments = { some: { userId: assigneeId } };
     if (primaryAssigneeId) where.primaryAssigneeId = primaryAssigneeId;
-    if (templateId) where.templateId = templateId;
     if (reporterId) where.reporterId = reporterId;
     if (search?.trim()) {
       const term = search.trim();
@@ -293,7 +290,7 @@ router.get('/:id', async (req, res, next) => {
  */
 router.post('/', requirePermission('ISSUE_CREATE'), async (req, res, next) => {
   try {
-    const { type = 'DEVICE', title, description, priority, deviceIds, deviceId, roomId, roomName, softwareName, assigneeId, primaryAssigneeId, reporterId, attachments, templateId } = req.body;
+    const { type = 'DEVICE', title, description, priority, deviceIds, deviceId, roomId, roomName, softwareName, assigneeId, primaryAssigneeId, reporterId, attachments } = req.body;
 
     if (!title?.trim() || !description?.trim()) {
       return res.status(400).json({ error: 'Titel und Beschreibung sind Pflichtfelder', code: 'INVALID_ISSUE_INPUT' });
@@ -358,32 +355,6 @@ router.post('/', requirePermission('ISSUE_CREATE'), async (req, res, next) => {
       }
     }
 
-    // Optionale Ticket-Vorlage: liefert Standardpriorität, -bearbeiter,
-    // zusätzliche Mail-Empfänger und Anhangsregeln. Bestehende Tickets werden
-    // nicht verändert, weil die Vorlage nur beim Erstellen angewendet wird.
-    let appliedTemplate = null;
-    if (templateId) {
-      appliedTemplate = await prisma.issueTemplate.findUnique({
-        where: { id: String(templateId) },
-        include: { assignees: true, recipients: true }
-      });
-      if (!appliedTemplate || !appliedTemplate.active) {
-        return res.status(404).json({ error: 'Ticket-Vorlage nicht gefunden', code: 'TEMPLATE_NOT_FOUND' });
-      }
-      if (!canSeeTemplate(req.user, appliedTemplate)) {
-        return res.status(403).json({ error: 'Keine Berechtigung für diese Ticket-Vorlage', code: 'TEMPLATE_FORBIDDEN' });
-      }
-      if (appliedTemplate.type && appliedTemplate.type !== type) {
-        return res.status(400).json({ error: 'Die Vorlage passt nicht zur gewählten Ticketart', code: 'TEMPLATE_TYPE_MISMATCH' });
-      }
-      if (appliedTemplate.areaId) {
-        const primaryDeviceForTemplate = resolvedDevices[0];
-        if (type !== 'DEVICE' || primaryDeviceForTemplate?.areaId !== appliedTemplate.areaId) {
-          return res.status(400).json({ error: 'Die Vorlage passt nicht zum Gerätebereich des ausgewählten Geräts', code: 'TEMPLATE_AREA_MISMATCH' });
-        }
-      }
-    }
-
     // Mehrfachzuweisung: `assigneeIds` (neu) oder `assigneeId` (alt, einzeln).
     // Ohne ISSUE_MANAGE darf bei der Erstellung nur man selbst eingetragen werden.
     // Zuständig sind ausschließlich IT und Administratoren: IDs von Benutzern
@@ -392,9 +363,6 @@ router.post('/', requirePermission('ISSUE_CREATE'), async (req, res, next) => {
       ? req.body.assigneeIds.filter(Boolean)
       : (assigneeId ? [assigneeId] : []);
     let requestedAssigneeIds = explicitAssigneeIds;
-    if (requestedAssigneeIds.length === 0 && appliedTemplate?.assignees?.length) {
-      requestedAssigneeIds = appliedTemplate.assignees.map((entry) => entry.userId);
-    }
     let resolvedAssigneeIds = [];
     if (requestedAssigneeIds.length) {
       const foreign = explicitAssigneeIds.filter((id) => id !== req.user.id);
@@ -412,15 +380,7 @@ router.post('/', requirePermission('ISSUE_CREATE'), async (req, res, next) => {
       resolvedPrimaryAssigneeId = primaryAssigneeId;
     }
 
-    let maxAttachments = MAX_ATTACHMENTS;
-    if (appliedTemplate) {
-      if (!appliedTemplate.attachmentsAllowed && Array.isArray(attachments) && attachments.length > 0) {
-        return res.status(400).json({ error: 'Diese Vorlage erlaubt keine Anhänge', code: 'ATTACHMENTS_NOT_ALLOWED' });
-      }
-      if (Number.isFinite(appliedTemplate.maxAttachments)) {
-        maxAttachments = Math.min(MAX_ATTACHMENTS, appliedTemplate.maxAttachments);
-      }
-    }
+    const maxAttachments = MAX_ATTACHMENTS;
     if (Array.isArray(attachments) && attachments.length > maxAttachments) {
       return res.status(400).json({ error: `Es sind höchstens ${maxAttachments} Anhänge erlaubt`, code: 'TOO_MANY_ATTACHMENTS' });
     }
@@ -448,11 +408,9 @@ router.post('/', requirePermission('ISSUE_CREATE'), async (req, res, next) => {
         // Führender Bearbeiter; die vollständige Liste steht in `assignments`.
         assigneeId: resolvedAssigneeIds[0]?.id || null,
         primaryAssigneeId: resolvedPrimaryAssigneeId,
-        templateId: appliedTemplate?.id || null,
-        templateName: appliedTemplate?.name || null,
         title: title.trim(),
         description: description.trim(),
-        priority: PRIORITIES.includes(priority) ? priority : (appliedTemplate?.priority || 'NORMAL'),
+        priority: PRIORITIES.includes(priority) ? priority : 'NORMAL',
         attachments: JSON.stringify(safeAttachments),
         extraDevices: {
           create: secondaryDevices.map((device) => ({ deviceId: device.id }))
@@ -464,10 +422,7 @@ router.post('/', requirePermission('ISSUE_CREATE'), async (req, res, next) => {
           create: {
             userId: req.user.id,
             action: 'CREATED',
-            details: [
-              reporterLabel ? `Ticket im Auftrag für ${reporterLabel} erstellt` : 'Ticket erstellt',
-              appliedTemplate ? `Vorlage „${appliedTemplate.name}“ verwendet` : null
-            ].filter(Boolean).join(' · ')
+            details: reporterLabel ? `Ticket im Auftrag für ${reporterLabel} erstellt` : 'Ticket erstellt'
           }
         }
       },
@@ -490,17 +445,10 @@ router.post('/', requirePermission('ISSUE_CREATE'), async (req, res, next) => {
     }
 
     const normalizedIssue = normalizeIssue(issue);
-    res.status(201).json({
-      issue: normalizedIssue,
-      confirmation: appliedTemplate?.confirmationMessage || null,
-      template: appliedTemplate ? { id: appliedTemplate.id, name: appliedTemplate.name } : null
-    });
+    res.status(201).json({ issue: normalizedIssue });
 
     process.nextTick(() => notifyTicketCreated(normalizedIssue).catch(() => {}));
     process.nextTick(() => notifyIssueAssigneesCreated(normalizedIssue).catch(() => {}));
-    if (appliedTemplate?.recipients?.length) {
-      process.nextTick(() => notifyTemplateRecipients(normalizedIssue, appliedTemplate).catch(() => {}));
-    }
     // Zuständige Empfänger der Ticketart informieren (Netzwerk/Dienstgerät/
     // Software). Schulgerät-Tickets laufen über die Bereiche weiter unten.
     if (issue.type && issue.type !== 'DEVICE') {
@@ -876,7 +824,7 @@ router.post('/:id/reply', async (req, res, next) => {
       return res.status(400).json({ error: 'Reporter hat keine E-Mail-Adresse', code: 'NO_REPORTER_EMAIL' });
     }
 
-    const reporterLabel = issue.reporter?.username || (issue.reporterEmail ? 'Externer Benutzer' : 'Nutzer');
+    const reporterLabel = issue.reporter?.displayName?.trim() || issue.reporter?.username || (issue.reporterEmail ? 'Externer Benutzer' : 'Nutzer');
     const context = contextLabel(issue);
     const subject = `Re: [TICKET-${issue.id}] ${issue.title}`.replace(/[\r\n]+/g, ' ');
     const signature = (await getSettingCached('mail.signature')).trim();

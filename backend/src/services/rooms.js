@@ -10,7 +10,7 @@ async function findByOrCreateRoom(name) {
   const existing = await prisma.room.findFirst({ where: { name: clean } });
   if (existing) return existing;
   return prisma.room.create({
-    data: { id: await nextId('room'), name: clean, type: 'OTHER' }
+    data: { id: await nextId('room'), name: clean }
   });
 }
 

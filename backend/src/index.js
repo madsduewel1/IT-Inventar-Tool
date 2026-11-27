@@ -11,7 +11,6 @@ const { notFound, errorHandler } = require('./middleware/errors');
 const { startWorker, stopWorker, cleanupOldMail } = require('./services/mailQueue');
 const { startInboxWatcher, stopInboxWatcher } = require('./services/mailInbound');
 const { markOverdueLoans, notifyUpcomingDueLoans } = require('./services/monitoring');
-const { getSettingCached } = require('./services/settingsCache');
 const updater = require('./services/githubUpdater');
 const maintenance = require('./middleware/maintenance');
 const prisma = require('./config/prisma');
@@ -22,33 +21,7 @@ fs.mkdirSync(path.join(process.cwd(), 'logs'), { recursive: true });
 const app = express();
 app.set('trust proxy', 'loopback, linklocal, uniquelocal');
 
-// Controls where the app may be embedded. The allowed frame ancestors are stored
-// in settings so admins can change portal integrations without redeploying.
-app.use(async (req, res, next) => {
-  try {
-    const originsRaw = await getSettingCached('embed.allowedOrigins');
-    const origins = originsRaw.split(',').map((o) => o.trim()).filter(Boolean);
-    if (origins.length > 0) {
-      const frameAncestors = origins.join(' ');
-      res.setHeader('Content-Security-Policy', `frame-ancestors 'self' ${frameAncestors}`);
-      // X-Frame-Options supports only one origin; CSP handles multi-origin setups.
-      if (origins.length === 1) {
-        res.setHeader('X-Frame-Options', `ALLOW-FROM ${origins[0]}`);
-      } else {
-        res.removeHeader('X-Frame-Options');
-      }
-    } else {
-      // Default: only this app may embed itself.
-      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-      res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
-    }
-  } catch {
-    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
-  }
-  next();
-});
-
-app.use(helmet({ frameguard: false, contentSecurityPolicy: false }));
+app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cors({
@@ -85,7 +58,6 @@ app.use('/api/devices', require('./routes/devices'));
 app.use('/api/rooms', require('./routes/rooms'));
 app.use('/api/areas', require('./routes/areas'));
 app.use('/api/ticket-types', require('./routes/ticketTypes'));
-app.use('/api/issue-templates', require('./routes/issueTemplates'));
 app.use('/api/my-devices', require('./routes/myDevices'));
 app.use('/api/loans', require('./routes/loans'));
 app.use('/api/issues', require('./routes/issues'));

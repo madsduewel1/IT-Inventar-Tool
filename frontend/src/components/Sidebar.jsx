@@ -19,7 +19,6 @@ import {
   Settings,
   Shield,
   Users,
-  ExternalLink,
   Tag,
   ChevronDown
 } from 'lucide-react';
@@ -200,26 +199,6 @@ export default function Sidebar({ mobile = false, onNavigate, counts = {}, publi
             </div>
           );
         })}
-
-        {publicSettings['customModule.enabled'] === 'true' && publicSettings['customModule.url'] && (
-          <div>
-            <div className="px-3 pb-1 pt-5 text-[10px] uppercase font-bold tracking-wider text-outline">
-              Externe Links
-            </div>
-            <a
-              href={publicSettings['customModule.url']}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`sidebar-item relative flex min-h-11 w-full items-center justify-between rounded-lg px-3 text-left text-sm text-on-surface-variant hover:bg-sidebar-item-hover transition`}
-            >
-              <span className="flex items-center gap-3">
-                <ExternalLink size={18} />
-                <span>{publicSettings['customModule.label'] || 'Externer Link'}</span>
-              </span>
-              <ExternalLink size={14} className="opacity-40" />
-            </a>
-          </div>
-        )}
       </nav>
     </aside>
   );

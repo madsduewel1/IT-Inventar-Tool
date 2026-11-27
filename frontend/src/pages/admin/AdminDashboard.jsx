@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, Bell, CheckCircle2, ClipboardList, FolderTree, ListChecks, Settings, Shield, Users as UsersIcon
+  ArrowRight, Bell, CheckCircle2, FolderTree, ListChecks, Settings, Shield, Users as UsersIcon
 } from 'lucide-react';
 import { api } from '../../api/client';
 import { useAuth } from '../../hooks/useAuth';
@@ -41,7 +41,6 @@ export default function AdminDashboard() {
   const quickLinks = [
     { to: '/admin/users', label: 'Benutzer verwalten', icon: UsersIcon, color: 'text-muted' },
     { to: '/admin/areas', label: 'Gerätebereiche', icon: FolderTree, color: 'text-muted' },
-    { to: '/admin/ticket-templates', label: 'Ticket-Vorlagen', icon: ClipboardList, color: 'text-muted' },
     { to: '/admin/ticket-responsibilities', label: 'Ticket-Zuständigkeiten', icon: ListChecks, color: 'text-muted' },
     { to: '/admin/ticket-notifications', label: 'Ticket-Benachrichtigungen', icon: Bell, color: 'text-muted' },
     { to: '/admin/roles', label: 'Rechte & Gruppen', icon: Shield, color: 'text-muted' },

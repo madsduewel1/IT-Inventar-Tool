@@ -40,11 +40,8 @@ const ALL_PERMISSIONS = [
   { id: 'UPDATE_VIEW',   name: 'Updates ansehen',    module: 'Geräte-Updates',  description: 'Update-Durchläufe ansehen' },
   { id: 'UPDATE_MANAGE', name: 'Updates verwalten',  module: 'Geräte-Updates',  description: 'Update-Durchläufe erstellen und Ergebnisse eintragen' },
 
-  // Ticket-System
-  { id: 'TEMPLATE_MANAGE', name: 'Ticket-Vorlagen verwalten', module: 'Ticket-System', description: 'Ticket-Vorlagen anlegen, bearbeiten und zuordnen' },
-
   // System & Einstellungen
-  { id: 'SETTINGS_MANAGE', name: 'Einstellungen verwalten', module: 'System', description: 'Organisation, SSO, Embedding und Systemeinstellungen bearbeiten' },
+  { id: 'SETTINGS_MANAGE', name: 'Einstellungen verwalten', module: 'System', description: 'Organisation, SSO und Systemeinstellungen bearbeiten' },
   { id: 'MAIL_MANAGE',     name: 'Mail verwalten',          module: 'System', description: 'Mail-Konfiguration, Status und Mail-Logs verwalten' },
   { id: 'ADMIN',           name: 'System-Administration',   module: 'System', description: 'Vollzugriff auf Systemeinstellungen, Benutzer und Logs' }
 ];
@@ -71,7 +68,6 @@ const ROLE_PERMISSIONS = {
     'AREA_VIEW', 'AREA_MANAGE',
     'USER_VIEW', 'USER_MANAGE',
     'UPDATE_VIEW', 'UPDATE_MANAGE',
-    'TEMPLATE_MANAGE',
     'SETTINGS_MANAGE', 'MAIL_MANAGE',
     'ADMIN'
   ]

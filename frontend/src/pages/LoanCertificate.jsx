@@ -4,6 +4,7 @@ import { ArrowLeft, Printer } from 'lucide-react';
 import QRCode from 'react-qr-code';
 import { api } from '../api/client';
 import { PageLoader } from '../components/Loading';
+import { resolveLabelLogo } from '../components/AssetLabel';
 
 const STATUS_LABELS = {
   REQUESTED: 'Angefragt',
@@ -68,9 +69,7 @@ export default function LoanCertificate() {
   }
 
   const orgName = settings['org.name'] || 'Medienzentrum';
-  // Logo-Fallback: ohne hinterlegtes Logo wird das mitgelieferte Standard-Logo
-  // geladen, damit die Kopfzeile der Bescheinigung auch im Druck vollständig ist.
-  const orgLogo = String(settings['org.logo'] || '').trim()
+  const certLogo = resolveLabelLogo(settings)
     || `${(import.meta.env.BASE_URL || '/').replace(/\/+$/, '/')}tms-logo.png`;
   const device = loan.device || {};
   const borrower = loan.user?.displayName || loan.borrowerName || loan.user?.username || '—';
@@ -93,7 +92,7 @@ export default function LoanCertificate() {
         <header className="cert-header flex items-start justify-between gap-6 border-b border-gray-300 pb-6">
           <div className="flex items-center gap-4">
             <div className="cert-logo-box flex items-center justify-center rounded bg-white">
-              <img src={orgLogo} alt="Logo" className="max-h-16 max-w-[160px] object-contain" onError={(e) => { e.target.style.display = 'none'; }} />
+              <img src={certLogo} alt="Logo" className="max-h-16 max-w-[160px] object-contain" onError={(e) => { e.target.style.display = 'none'; }} />
             </div>
             <div>
               <div className="text-lg font-bold text-gray-900">{orgName}</div>

@@ -30,11 +30,6 @@ const OPTIONS = [
     key: 'tickets.notifyTypeRecipients',
     label: 'Ticketart-Empfänger informieren',
     description: 'Zuständige Empfänger einer Ticketart (WLAN, Dienstgerät, Software) werden bei neuen Tickets benachrichtigt.'
-  },
-  {
-    key: 'tickets.notifyTemplateRecipients',
-    label: 'Vorlagen-Empfänger informieren',
-    description: 'Zusätzliche E-Mail-Empfänger aus einer Ticket-Vorlage werden bei neuen Tickets benachrichtigt.'
   }
 ];
 
@@ -95,9 +90,7 @@ export default function TicketNotifications() {
           <p className="mt-1 text-sm text-gray-500 dark:text-zinc-400">
             Diese Schalter gelten global. Wer genau zuständig ist, legen Sie unter
             {' '}<Link className="font-medium text-violet-600 hover:underline dark:text-violet-300" to="/admin/ticket-responsibilities">Ticket-Zuständigkeiten</Link>,
-            {' '}<Link className="font-medium text-violet-600 hover:underline dark:text-violet-300" to="/admin/areas">Bereichen</Link>
-            {' '}und{' '}
-            <Link className="font-medium text-violet-600 hover:underline dark:text-violet-300" to="/admin/ticket-templates">Ticket-Vorlagen</Link> fest.
+            {' '}<Link className="font-medium text-violet-600 hover:underline dark:text-violet-300" to="/admin/areas">Bereichen</Link> fest.
           </p>
         </div>
         <div className="divide-y divide-black/5 dark:divide-zinc-700">

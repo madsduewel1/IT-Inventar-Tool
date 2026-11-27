@@ -196,7 +196,6 @@ const ADMIN_NAV = [
     items: [
       { path: '/admin/areas', label: 'Bereiche', exact: false },
       { path: '/admin/ticket-responsibilities', label: 'Ticket-Zuständigkeiten', exact: true },
-      { path: '/admin/ticket-templates', label: 'Ticket-Vorlagen', exact: true },
       { path: '/admin/ticket-priorities', label: 'Ticket-Prioritäten', exact: true },
       { path: '/admin/ticket-notifications', label: 'Ticket-Benachrichtigungen', exact: true },
     ],
@@ -205,10 +204,8 @@ const ADMIN_NAV = [
     label: 'System',
     items: [
       { path: '/admin/settings', label: 'Organisation', exact: true },
-      { path: '/admin/settings/usage', label: 'Bedienung', exact: true },
       { path: '/admin/settings/system', label: 'Systemübersicht', exact: true },
       { path: '/admin/settings/support', label: 'Support', exact: true },
-      { path: '/admin/settings/embed', label: 'Einbettung', exact: true },
       { path: '/admin/system/updates', label: 'Updates', exact: true },
     ],
   },

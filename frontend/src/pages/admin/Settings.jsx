@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Building2, ExternalLink, Frame, KeyRound, LifeBuoy, Mail, MessageSquareWarning, Monitor, Save, ShieldCheck, SlidersHorizontal, Tag, UsersRound, Upload, Grid, FileText, Layers, Image } from 'lucide-react';
+import { Building2, ExternalLink, KeyRound, LifeBuoy, Mail, MessageSquareWarning, Monitor, Save, ShieldCheck, Tag, UsersRound, Upload, Grid, FileText, Layers, Image } from 'lucide-react';
 import { api } from '../../api/client';
 import { AdminPage } from './Users';
 import { AssetLabel, normalizeLabelSettings } from '../../components/AssetLabel';
@@ -18,10 +18,6 @@ const defaults = {
   'label.marginLeftMm': '0',
   'label.marginRightMm': '0',
   'app.url': '',
-  'app.locale': 'de',
-  'ui.defaultView': 'list',
-  'loans.defaultDueDays': '14',
-  'notifications.overdueEnabled': 'true',
   'sso.enabled': 'false',
   'sso.promoteSso': 'false',
   'sso.provider': 'oidc',
@@ -41,23 +37,16 @@ const defaults = {
   'mail.smtp.fromName': '',
   'mail.inboundAutoReply': 'true',
   'mail.signature': '',
-  'customModule.enabled': 'false',
-  'customModule.label': '',
-  'customModule.url': '',
-  'embed.allowedOrigins': '',
-  'embed.hideHeader': 'false',
   'support.email': '',
   'support.text': ''
 };
 
 const sections = [
   { id: 'general', label: 'Organisation', icon: Building2 },
-  { id: 'usage', label: 'Bedienung', icon: SlidersHorizontal },
   { id: 'labels', label: 'Labeldruck', icon: Tag },
   { id: 'mail', label: 'Mail', icon: Mail },
   { id: 'sso', label: 'SSO', icon: KeyRound },
   { id: 'roles', label: 'Rechte & Gruppen', icon: ShieldCheck },
-  { id: 'embed', label: 'Einbettung', icon: Frame },
   { id: 'system', label: 'Systemübersicht', icon: Monitor },
   { id: 'support', label: 'Support', icon: LifeBuoy }
 ];
@@ -257,45 +246,6 @@ export default function Settings() {
                 <label className="text-sm font-medium text-gray-700 md:col-span-2 block">Info-Text auf dem Login-Screen
                   <textarea className="field mt-1 min-h-24 bg-white" placeholder="Hier können z.B. Kontaktdaten der IT oder Öffnungszeiten stehen..." value={settings['login.infoText'] || ''} onChange={(event) => setValue('login.infoText', event.target.value)} />
                 </label>
-              </div>
-            </section>
-          )}
-
-          {activeSection === 'usage' && (
-            <section className="card overflow-hidden">
-              <Header title="Bedienung" text="Standardansichten, Sprache und Benachrichtigungen steuern." />
-              <div className="grid gap-3 p-5 md:grid-cols-3">
-                <label className="text-sm font-medium text-gray-700">Sprache
-                  <select className="field mt-1" value={settings['app.locale']} onChange={(event) => setValue('app.locale', event.target.value)}>
-                    <option value="de">Deutsch</option>
-                    <option value="en">English</option>
-                  </select>
-                </label>
-                <label className="text-sm font-medium text-gray-700">Standardansicht
-                  <select className="field mt-1" value={settings['ui.defaultView']} onChange={(event) => setValue('ui.defaultView', event.target.value)}>
-                    <option value="list">Liste</option>
-                    <option value="cards">Karten</option>
-                  </select>
-                </label>
-                <Field label="Standard-Leihdauer Tage" type="number" value={settings['loans.defaultDueDays']} onChange={(value) => setValue('loans.defaultDueDays', value)} />
-                <label className="flex items-center gap-3 rounded-xl bg-[#fafafa] p-4 text-sm font-medium text-gray-700 md:col-span-3">
-                  <input type="checkbox" checked={settings['notifications.overdueEnabled'] === 'true'} onChange={(event) => setValue('notifications.overdueEnabled', String(event.target.checked))} />
-                  Überfällige Ausleihen in Benachrichtigungen anzeigen
-                </label>
-              </div>
-
-              <div className="border-t border-black/5 dark:border-white/5 p-5">
-                <div className="mb-3 font-semibold text-gray-800 dark:text-gray-200">Eigener Link in der Sidebar</div>
-                <div className="grid gap-3 md:grid-cols-3">
-                  <label className="flex items-center gap-3 rounded-xl bg-[#fafafa] dark:bg-slate-800/50 p-4 text-sm font-medium text-gray-700 dark:text-gray-300 md:col-span-3">
-                    <input type="checkbox" checked={settings['customModule.enabled'] === 'true'} onChange={(event) => setValue('customModule.enabled', String(event.target.checked))} />
-                    Eigener Link in der Sidebar aktivieren
-                  </label>
-                  <Field label="Modulname / Label" value={settings['customModule.label'] || ''} onChange={(value) => setValue('customModule.label', value)} placeholder="z.B. IT-Wiki" />
-                  <div className="md:col-span-2">
-                    <Field label="Ziel-URL (externe Webseite)" value={settings['customModule.url'] || ''} onChange={(value) => setValue('customModule.url', value)} placeholder="https://wiki.example.com" />
-                  </div>
-                </div>
               </div>
             </section>
           )}
@@ -639,61 +589,6 @@ export default function Settings() {
                 <Guide title="1. Client erstellen" text="Im Identity Provider einen OIDC-Client für MZ-Inventory anlegen. Authorization Code Flow aktivieren." />
                 <Guide title="2. Redirect eintragen" text={`Diese Redirect-URI beim Provider hinterlegen: ${settings['sso.redirectUri'] || defaults['sso.redirectUri']}`} />
                 <Guide title="3. Gruppen liefern" text={`Gruppen per Claim "${settings['sso.groupClaim']}" oder über die Admin-API in Rechte & Gruppen importieren.`} />
-              </div>
-            </section>
-          )}
-
-          {activeSection === 'embed' && (
-            <section className="card overflow-hidden">
-              <Header title="Einbettung (iFrame)" text="Das Inventar-Tool in externe Web-Frameworks einbetten. Nur explizit erlaubte Origins dürfen das Tool einbetten." />
-              <div className="p-5 space-y-4">
-                <label className="text-sm font-medium text-gray-700 block">
-                  Erlaubte Origins (Komma-getrennt)
-                  <input
-                    className="field mt-1 font-mono text-xs"
-                    placeholder="https://wiki.example.com, https://portal.example.de"
-                    value={settings['embed.allowedOrigins'] || ''}
-                    onChange={(e) => setValue('embed.allowedOrigins', e.target.value)}
-                  />
-                  <span className="mt-1 block text-xs text-gray-400 font-normal">
-                    Nur diese Origins dürfen das Tool per iFrame einbetten. Leer lassen = kein Embedding erlaubt.
-                  </span>
-                </label>
-
-                <label className="flex items-center gap-3 rounded-xl bg-[#fafafa] p-4 text-sm font-medium text-gray-700">
-                  <input
-                    type="checkbox"
-                    checked={settings['embed.hideHeader'] === 'true'}
-                    onChange={(e) => setValue('embed.hideHeader', String(e.target.checked))}
-                  />
-                  Sidebar &amp; Header im Einbettungs-Modus ausblenden
-                </label>
-
-                <div className="rounded-xl bg-gray-50 border border-black/5 p-4 text-xs text-gray-500 space-y-2">
-                  <div className="font-semibold text-gray-700 text-sm">Einbettung per iFrame</div>
-                  <p>
-                    Mit aktiviertem Embedding kann das Tool in externen Seiten eingebettet werden.
-                    Die folgenden CSP-Header werden automatisch gesetzt:
-                  </p>
-                  <code className="block bg-white rounded-lg p-3 font-mono text-[11px] text-gray-600 border border-black/5">
-                    Content-Security-Policy: frame-ancestors 'self' https://wiki.example.com<br/>
-                    X-Frame-Options: ALLOW-FROM https://wiki.example.com
-                  </code>
-                  <p className="text-amber-600 font-medium">
-                    Sicherheitshinweis: Trage nur vertrauenswürdige Origins ein. Jeder eingetragene Origin kann das Tool in einem iFrame laden und Benutzerinteraktionen beobachten.
-                  </p>
-                </div>
-
-                <div className="rounded-xl bg-gray-50 border border-black/5 p-4 text-xs text-gray-500 space-y-2">
-                  <div className="font-semibold text-gray-700 text-sm">Beispiel: Einbettung</div>
-                  <code className="block bg-white rounded-lg p-3 font-mono text-[11px] text-gray-600 border border-black/5 whitespace-pre">{`<iframe
-  src="https://inventory.example.de/inventory?embed=1"
-  width="100%"
-  height="800"
-  frameborder="0"
-  title="Inventar-Tool"
-></iframe>`}</code>
-                </div>
               </div>
             </section>
           )}

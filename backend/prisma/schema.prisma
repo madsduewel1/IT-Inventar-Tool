@@ -36,7 +36,6 @@ model User {
   primaryIssues  DeviceIssue[]   @relation("IssuePrimaryAssignee")
   deletedIssues  DeviceIssue[]   @relation("IssueDeletedBy")
   internalNotes  IssueInternalNote[]
-  templateAssignments IssueTemplateAssignee[]
 }
 
 model Session {
@@ -124,11 +123,6 @@ model DeviceIssue {
   primaryAssignee User?        @relation("IssuePrimaryAssignee", fields: [primaryAssigneeId], references: [id], onDelete: SetNull)
   /// Alle Bearbeiter eines Tickets (Mehrfachzuweisung).
   assignments   IssueAssignee[]
-  /// Verwendete Ticket-Vorlage (optional). `templateName` ist eine Momentaufnahme,
-  /// damit spätere Vorlagenänderungen bestehende Tickets nicht verändern.
-  templateId    String?
-  template      IssueTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
-  templateName  String?
   /// Papierkorb: gesetzt = soft-gelöscht. Endgültiges Löschen nur durch ADMIN.
   deletedAt     DateTime?
   deletedById   String?
@@ -226,78 +220,6 @@ model IssueInternalNote {
   @@index([issueId, createdAt])
 }
 
-// ─── Ticket-Vorlagen ─────────────────────────────────────────────────────────
-// Vorlagen ergänzen die bestehenden Ticketformulare um Vorgaben. Sie ersetzen
-// keine Geräte-/Raum-/Softwareauswahl. Änderungen an einer Vorlage wirken nur
-// auf neue Tickets; bestehende Tickets behalten ihre Momentaufnahme.
-
-model IssueTemplate {
-  id                  String   @id @default(cuid())
-  name                String
-  description         String?
-  icon                String?
-  color               String?
-  active              Boolean  @default(true)
-  sortOrder           Int      @default(0)
-  /// Zuordnung: Ticketart (PERSONAL/WLAN/SOFTWARE) oder Gerätebereich (areaId).
-  type                String?
-  areaId              String?
-  area                Area?    @relation(fields: [areaId], references: [id], onDelete: SetNull)
-  /// Sichtbarkeit: ALL | STAFF | ADMIN plus optionale SSO-Gruppen.
-  visibility          String   @default("ALL")
-  visibilityGroups    String   @default("[]") @db.Text
-  priority            String   @default("NORMAL")
-  descriptionHint     String?  @db.Text
-  fieldHelp           String   @default("{}") @db.Text
-  confirmationMessage String?  @db.Text
-  attachmentsAllowed  Boolean  @default(true)
-  maxAttachments      Int      @default(10)
-  createdById         String?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
-  assignees           IssueTemplateAssignee[]
-  recipients          IssueTemplateRecipient[]
-  versions            IssueTemplateVersion[]
-  issues              DeviceIssue[]
-
-  @@index([type, active])
-  @@index([areaId, active])
-}
-
-model IssueTemplateAssignee {
-  templateId String
-  userId     String
-  template   IssueTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
-  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([templateId, userId])
-  @@index([userId])
-}
-
-model IssueTemplateRecipient {
-  templateId String
-  email      String
-  name       String?
-  template   IssueTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
-
-  @@id([templateId, email])
-}
-
-/// Versionierte Momentaufnahme einer Vorlage (JSON). Wird bei jeder Änderung
-/// angelegt, damit die Administration Änderungen nachvollziehen kann.
-model IssueTemplateVersion {
-  id          String        @id @default(cuid())
-  templateId  String
-  template    IssueTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
-  version     Int
-  snapshot    String        @db.LongText
-  createdById String?
-  createdAt   DateTime      @default(now())
-
-  @@unique([templateId, version])
-  @@index([templateId, createdAt])
-}
-
 model Room {
   id          String         @id
   name        String
@@ -335,7 +257,6 @@ model Area {
   devices             Device[]
   loans               Loan[]
   issues              DeviceIssue[]
-  templates           IssueTemplate[]
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
 

@@ -35,7 +35,6 @@ const titles = {
   '/updates/new': 'Update durchführen',
   '/admin/areas': 'Gerätebereiche',
   '/admin/ticket-responsibilities': 'Ticket-Zuständigkeiten',
-  '/admin/ticket-templates': 'Ticket-Vorlagen',
   '/admin/ticket-priorities': 'Ticket-Prioritäten',
   '/admin/ticket-notifications': 'Ticket-Benachrichtigungen',
   '/admin/users': 'Benutzer',
@@ -264,7 +263,6 @@ export default function Layout() {
       )}
 
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {publicSettings['embed.hideHeader'] !== 'true' && (
         <header className="top-bar-shell relative flex min-h-[56px] shrink-0 items-center justify-between border-b px-3 py-2 md:h-[56px] md:px-4 md:py-0">
           <RouteProgress pathname={location.pathname + location.search} />
           <div className="flex min-w-0 items-center gap-3">
@@ -306,7 +304,6 @@ export default function Layout() {
             </div>
           )}
         </header>
-        )}
 
         <div className="app-scroll-shell flex-1 overflow-y-auto p-3 sm:p-4 md:p-4 pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-8">
           <div className="page-enter" key={location.pathname}>

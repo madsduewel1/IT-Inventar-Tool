@@ -510,7 +510,6 @@ export default function IssueDetail() {
                   : '—'}
               </InfoRow>
 
-              {issue.templateName && <InfoRow label="Vorlage">{issue.templateName}</InfoRow>}
 
               <InfoRow label="Erstellt">{fmtTime(issue.createdAt)}</InfoRow>
             </dl>

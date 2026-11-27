@@ -309,45 +309,6 @@ async function notifyIssueAssigneesCreated(issue) {
 }
 
 /**
- * Zusätzliche E-Mail-Empfänger aus einer Ticket-Vorlage über ein neues Ticket
- * informieren. Die Empfänger sind reine Mailadressen (keine Systembenutzer).
- */
-async function notifyTemplateRecipients(issue, template) {
-  if (!(await canSendMail())) return;
-  if (!(await settingEnabled('tickets.notifyTemplateRecipients'))) return;
-  const recipients = template?.recipients || [];
-  if (!recipients.length) return;
-
-  const orgName = await getOrgName();
-  const appUrl = await getAppUrl();
-  const context = devicesLabel(issue.devices?.length ? issue.devices : issue.device ? [issue.device] : [])
-    || issue.room?.name
-    || issue.softwareName
-    || '';
-  const typeLabel = { DEVICE: 'Schulgerät', PERSONAL: 'Privat-/Dienstgerät', WLAN: 'WLAN / Netzwerk', SOFTWARE: 'Software' }[issue.type] || 'Ticket';
-  const deviceName = context ? `${typeLabel} · ${context}` : typeLabel;
-
-  for (const entry of recipients) {
-    if (!entry?.email) continue;
-    try {
-      const { subject, html, text } = await renderTemplate('ticketCreated', {
-        name: entry.name || entry.email,
-        ticketTitle: issue.title,
-        ticketId: issue.id,
-        deviceName,
-        description: issue.description,
-        priority: issue.priority || 'NORMAL',
-        orgName,
-        ticketUrl: appUrl ? `${appUrl}/issues?id=${issue.id}` : ''
-      });
-      await enqueue({ to: entry.email, subject, html, text, relatedType: 'TICKET', relatedId: issue.id });
-    } catch (error) {
-      logger.error({ error: error.message, to: entry.email }, 'notifyTemplateRecipients fehlgeschlagen');
-    }
-  }
-}
-
-/**
  * New comment on ticket — notify reporter and assignee (excluding comment author).
  */
 async function notifyTicketComment(issue, comment) {
@@ -653,7 +614,6 @@ module.exports = {
   notifyIssueTypeCreated,
   notifyTicketUpdated,
   notifyIssueAssigneesCreated,
-  notifyTemplateRecipients,
   notifyTicketComment,
   notifyLoanRequested,
   notifyLoanApproved,
