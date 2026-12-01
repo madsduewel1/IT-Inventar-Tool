@@ -150,8 +150,11 @@ export default function Rooms() {
     if (!ok) return;
     setError('');
     try {
-      await Promise.all(selectedIds.map((id) => api.delete(`/rooms/${id}`)));
-      setSelectedIds([]);
+      const { data } = await api.post('/rooms/bulk-delete', { ids: selectedIds });
+      setSelectedIds((ids) => ids.filter((id) => !(data?.deletedIds || []).includes(id)));
+      if (data?.skippedRows?.length) {
+        setError(`${data.deleted || 0} gelöscht, ${data.skippedRows.length} übersprungen.`);
+      }
       await load();
     } catch (requestError) {
       setError(requestError.response?.data?.error || 'Ausgewählte Räume konnten nicht gelöscht werden.');

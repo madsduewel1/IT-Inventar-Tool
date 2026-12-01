@@ -253,7 +253,12 @@ function stopInboxWatcher() {
     _interval = null;
   }
   if (_client) {
-    _client.close().catch(() => {});
+    try {
+      const closeResult = _client.close();
+      if (closeResult && typeof closeResult.catch === 'function') closeResult.catch(() => {});
+    } catch {
+      // ignore
+    }
     _client = null;
   }
 }

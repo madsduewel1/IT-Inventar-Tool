@@ -287,7 +287,7 @@ export default function Layout() {
               <Bell size={17} />
               {notifications.length > 0 && <span className="absolute right-2 top-2 h-2 w-2 animate-pulse rounded-full bg-primary" />}
             </button>
-            <button className="header-btn" title="Hilfe zu diesem Modul" onClick={() => navigate('/help', { state: { from: location.pathname + location.search } })}>
+            <button className="header-btn" title="Hilfe zu dieser Seite" onClick={() => navigate('/help', { state: { from: location.pathname + location.search } })}>
               <HelpCircle size={17} />
             </button>
           </div>

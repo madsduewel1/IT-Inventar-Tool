@@ -142,8 +142,15 @@ export default function Devices() {
     if (!ok) return;
     setError('');
     try {
-      await Promise.all(selectedIds.map((id) => api.delete(`/devices/${id}`)));
-      setSelectedIds([]);
+      const { data } = await api.post('/devices/bulk-delete', { ids: selectedIds });
+      if (data?.deletedIds?.length) {
+        setSelectedIds((ids) => ids.filter((id) => !data.deletedIds.includes(id)));
+      } else {
+        setSelectedIds([]);
+      }
+      if (data?.skippedRows?.length) {
+        setError(`${data.deleted || 0} gelöscht, ${data.skippedRows.length} übersprungen.`);
+      }
       await load();
     } catch (e) { setError(e.response?.data?.error || 'Ausgewählte Assets konnten nicht gelöscht werden.'); }
   }

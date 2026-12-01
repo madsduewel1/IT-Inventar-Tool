@@ -1,8 +1,8 @@
-const prisma = require('../config/prisma');
+const crypto = require('crypto');
 
-// Sprechende IDs: <Kürzel>-<laufende Nummer>, z. B. u-198, r-848, l-12, t-5, w-3, k-2
-// Geräte sind bewusst NICHT hier – sie verwenden weiterhin ihre numerische Geräte-ID.
-const SEQUENCE_KEYS = {
+// Zufällige IDs für alle Entitäten außer Geräten (Geräte behalten ihre
+// numerische Geräte-ID). Format: <präfix>-<zufällige Ziffern>, z. B. r-4839201756.
+const ID_PREFIXES = {
   user: 'u',
   room: 'r',
   loan: 'l',
@@ -12,17 +12,20 @@ const SEQUENCE_KEYS = {
   area: 'b'
 };
 
+function randomDigits(length = 10) {
+  let out = '';
+  while (out.length < length) {
+    out += crypto.randomBytes(8).toString('hex').replace(/\D/g, '');
+  }
+  return out.slice(0, length);
+}
+
 async function nextId(entity) {
-  const prefix = SEQUENCE_KEYS[entity];
+  const prefix = ID_PREFIXES[entity];
   if (!prefix) {
     throw new Error(`Unbekannter ID-Typ: ${entity}`);
   }
-  const sequence = await prisma.sequence.upsert({
-    where: { key: prefix },
-    update: { value: { increment: 1 } },
-    create: { key: prefix, value: 1 }
-  });
-  return `${prefix}-${sequence.value}`;
+  return `${prefix}-${randomDigits(10)}`;
 }
 
-module.exports = { nextId, SEQUENCE_KEYS };
+module.exports = { nextId, ID_PREFIXES };
